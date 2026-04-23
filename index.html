@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Perpustakaan - CRUD Peminjaman Buku</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Card Style */
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 25px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        h2, h3 {
+            color: #333;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+        }
+
+        /* Form Style */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+            opacity: 0.9;
+        }
+
+        button.danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        button.success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        button.warning {
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+        }
+
+        /* Table Style */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        /* Navigation */
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        /* Alert */
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Grid */
+        .row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+        }
+
+        /* Search */
+        .search-box {
+            margin-bottom: 15px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px;
+        }
+
+        /* Status */
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-dipinjam {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .status-kembali {
+            background: #28a745;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .row {
+                grid-template-columns: 1fr;
+            }
+            table {
+                font-size: 12px;
+            }
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 APLIKASI PERPUSTAKAAN</h1>
+        <h1 style="font-size: 1.2rem;">CRUD Buku | CRUD Anggota | Peminjaman & Pengembalian</h1>
+
+        <div class="card" id="loginSection">
+            <h2>🔐 Login / Daftar</h2>
+            <div class="row">
+                <div>
+                    <h3>Login</h3>
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="loginUsername" placeholder="Masukkan username">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" placeholder="Masukkan password">
+                    </div>
+                    <select id="loginRole">
+                        <option value="user">User</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                    <button onclick="login()">Login</button>
+                </div>
+                <div>
+                    <h3>Daftar</h3>
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="regUsername" placeholder="Username">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="regPassword" placeholder="Password">
+                    </div>
+                    <select id="regRole">
+                        <option value="user">User</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                    <button onclick="register()">Daftar</button>
+                </div>
+            </div>
+            <div id="loginMessage"></div>
+        </div>
+
+        <div id="appSection" style="display: none;">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h2>📖 Selamat Datang, <span id="currentUser"></span> (<span id="currentRole"></span>)</h2>
+                    <button class="danger" onclick="logout()">Logout</button>
+                </div>
+            </div>
+
+            <div class="nav-buttons" id="adminMenu" style="display: none;">
+                <button onclick="showSection('buku')">📚 CRUD Buku</button>
+                <button onclick="showSection('anggota')">👥 CRUD Anggota</button>
+                <button onclick="showSection('transaksi')">📝 Transaksi</button>
+                <button onclick="showSection('peminjaman')">🔄 Peminjaman & Pengembalian</button>
+            </div>
+
+            <div class="nav-buttons" id="userMenu" style="display: none;">
+                <button onclick="showSection('peminjaman')">📖 Peminjaman Buku</button>
+                <button onclick="showSection('pengembalian')">↩️ Pengembalian Buku</button>
+                <button onclick="showSection('cariBuku')">🔍 Cari Buku</button>
+                <button onclick="showSection('riwayat')">📜 Riwayat Transaksi</button>
+            </div>
+
+            <!-- ==================== MENU ADMIN ==================== -->
+            <div id="bukuSection" class="card" style="display: none;">
+                <h2>📚 Manajemen Buku (CRUD)</h2>
+                <div class="row">
+                    <div>
+                        <h3>Tambah Buku</h3>
+                        <div class="form-group"><input type="text" id="bukuId" placeholder="ID Buku"></div>
+                        <div class="form-group"><input type="text" id="bukuJudul" placeholder="Judul Buku"></div>
+                        <div class="form-group"><input type="text" id="bukuPenulis" placeholder="Penulis"></div>
+                        <div class="form-group"><input type="number" id="bukuStok" placeholder="Stok"></div>
+                        <button onclick="tambahBuku()">Tambah Buku</button>
+                    </div>
+                    <div>
+                        <h3>Cari Buku</h3>
+                        <div class="form-group"><input type="text" id="cariBukuInput" placeholder="Cari judul/penulis..."></div>
+                        <button onclick="cariBuku()">Cari</button>
+                    </div>
+                </div>
+                <div id="daftarBuku"></div>
+            </div>
+
+            <div id="anggotaSection" class="card" style="display: none;">
+                <h2>👥 Manajemen Anggota (CRUD)</h2>
+                <div class="row">
+                    <div>
+                        <h3>Tambah Anggota</h3>
+                        <div class="form-group"><input type="text" id="anggotaId" placeholder="ID Anggota"></div>
+                        <div class="form-group"><input type="text" id="anggotaNama" placeholder="Nama Anggota"></div>
+                        <div class="form-group"><input type="text" id="anggotaEmail" placeholder="Email"></div>
+                        <button onclick="tambahAnggota()">Tambah Anggota</button>
+                    </div>
+                </div>
+                <div id="daftarAnggota"></div>
+            </div>
+
+            <!-- ==================== MENU USER & ADMIN ==================== -->
+            <div id="peminjamanSection" class="card" style="display: none;">
+                <h2>📖 Peminjaman Buku</h2>
+                <div class="form-group"><input type="text" id="pinjamIdAnggota" placeholder="ID Anggota"></div>
+                <div class="form-group"><input type="text" id="pinjamIdBuku" placeholder="ID Buku"></div>
+                <button onclick="pinjamBuku()">Pinjam Buku</button>
+                <div id="daftarBukuTersedia"></div>
+            </div>
+
+            <div id="pengembalianSection" class="card" style="display: none;">
+                <h2>↩️ Pengembalian Buku</h2>
+                <div class="form-group"><input type="text" id="kembaliIdTransaksi" placeholder="ID Transaksi"></div>
+                <button onclick="kembalikanBuku()">Kembalikan Buku</button>
+                <div id="daftarPeminjamanAktif"></div>
+            </div>
+
+            <div id="cariBukuSection" class="card" style="display: none;">
+                <h2>🔍 Pencarian Buku</h2>
+                <div class="form-group"><input type="text" id="cariBukuUser" placeholder="Cari judul atau penulis..."></div>
+                <button onclick="cariBukuUser()">Cari</button>
+                <div id="hasilCariBuku"></div>
+            </div>
+
+            <div id="riwayatSection" class="card" style="display: none;">
+                <h2>📜 Riwayat Transaksi Saya</h2>
+                <div id="riwayatTransaksiUser"></div>
+            </div>
+
+            <div id="transaksiSection" class="card" style="display: none;">
+                <h2>📝 Semua Transaksi (Admin)</h2>
+                <div id="semuaTransaksi"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATA STORAGE ====================
+        let users = JSON.parse(localStorage.getItem('users')) || [
+            {username: 'admin', password: 'admin123', role: 'admin'},
+            {username: 'user1', password: 'user123', role: 'user'}
+        ];
+        let buku = JSON.parse(localStorage.getItem('buku')) || [
+            {id: 'B001', judul: 'Pemrograman Python', penulis: 'Andi', stok: 5},
+            {id: 'B002', judul: 'Database SQL', penulis: 'Budi', stok: 3}
+        ];
+        let anggota = JSON.parse(localStorage.getItem('anggota')) || [
+            {id: 'A001', nama: 'Citra', email: 'citra@email.com'},
+            {id: 'A002', nama: 'Dedi', email: 'dedi@email.com'}
+        ];
+        let transaksi = JSON.parse(localStorage.getItem('transaksi')) || [];
+        let currentUser = null;
+
+        function saveData() {
+            localStorage.setItem('users', JSON.stringify(users));
+            localStorage.setItem('buku', JSON.stringify(buku));
+            localStorage.setItem('anggota', JSON.stringify(anggota));
+            localStorage.setItem('transaksi', JSON.stringify(transaksi));
+        }
+
+        // ==================== AUTH ====================
+        function register() {
+            let username = document.getElementById('regUsername').value;
+            let password = document.getElementById('regPassword').value;
+            let role = document.getElementById('regRole').value;
+            if (users.find(u => u.username === username)) {
+                document.getElementById('loginMessage').innerHTML = '<div class="alert alert-error">Username sudah ada!</div>';
+                return;
+            }
+            users.push({username, password, role});
+            saveData();
+            document.getElementById('loginMessage').innerHTML = '<div class="alert alert-success">Pendaftaran berhasil! Silakan login.</div>';
+        }
+
+        function login() {
+            let username = document.getElementById('loginUsername').value;
+            let password = document.getElementById('loginPassword').value;
+            let role = document.getElementById('loginRole').value;
+            let user = users.find(u => u.username === username && u.password === password && u.role === role);
+            if (user) {
+                currentUser = user;
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('appSection').style.display = 'block';
+                document.getElementById('currentUser').innerText = currentUser.username;
+                document.getElementById('currentRole').innerText = currentUser.role;
+                
+                if (currentUser.role === 'admin') {
+                    document.getElementById('adminMenu').style.display = 'flex';
+                    document.getElementById('userMenu').style.display = 'none';
+                    showSection('buku');
+                } else {
+                    document.getElementById('adminMenu').style.display = 'none';
+                    document.getElementById('userMenu').style.display = 'flex';
+                    showSection('peminjaman');
+                }
+                refreshAllTables();
+            } else {
+                document.getElementById('loginMessage').innerHTML = '<div class="alert alert-error">Login gagal! Periksa username, password, dan role.</div>';
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('appSection').style.display = 'none';
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+
+        function showSection(section) {
+            let sections = ['bukuSection', 'anggotaSection', 'transaksiSection', 'peminjamanSection', 'pengembalianSection', 'cariBukuSection', 'riwayatSection'];
+            sections.forEach(s => document.getElementById(s).style.display = 'none');
+            if (section === 'buku') document.getElementById('bukuSection').style.display = 'block';
+            if (section === 'anggota') document.getElementById('anggotaSection').style.display = 'block';
+            if (section === 'transaksi') document.getElementById('transaksiSection').style.display = 'block';
+            if (section === 'peminjaman') document.getElementById('peminjamanSection').style.display = 'block';
+            if (section === 'pengembalian') document.getElementById('pengembalianSection').style.display = 'block';
+            if (section === 'cariBuku') document.getElementById('cariBukuSection').style.display = 'block';
+            if (section === 'riwayat') document.getElementById('riwayatSection').style.display = 'block';
+            refreshAllTables();
+        }
+
+        // ==================== CRUD BUKU (Admin) ====================
+        function tambahBuku() {
+            let id = document.getElementById('bukuId').value;
+            let judul = document.getElementById('bukuJudul').value;
+            let penulis = document.getElementById('bukuPenulis').value;
+            let stok = parseInt(document.getElementById('bukuStok').value);
+            if (!id || !judul || !penulis || isNaN(stok)) {
+                alert('Isi semua field!');
+                return;
+            }
+            buku.push({id, judul, penulis, stok});
+            saveData();
+            refreshDaftarBuku();
+            document.getElementById('bukuId').value = '';
+            document.getElementById('bukuJudul').value = '';
+            document.getElementById('bukuPenulis').value = '';
+            document.getElementById('bukuStok').value = '';
+        }
+
+        function updateBuku(id) {
+            let newStok = prompt('Masukkan stok baru:');
+            if (newStok) {
+                let book = buku.find(b => b.id === id);
+                if (book) book.stok = parseInt(newStok);
+                saveData();
+                refreshDaftarBuku();
+            }
+        }
+
+        function hapusBuku(id) {
+            if (confirm('Hapus buku ini?')) {
+                buku = buku.filter(b => b.id !== id);
+                saveData();
+                refreshDaftarBuku();
+            }
+        }
+
+        function refreshDaftarBuku() {
+            let html = '<table><tr><th>ID</th><th>Judul</th><th>Penulis</th><th>Stok</th><th>Aksi</th></tr>';
+            buku.forEach(b => {
+                html += `<tr>
+                    <td>${b.id}</td><td>${b.judul}</td><td>${b.penulis}</td><td>${b.stok}</td>
+                    <td><button class="warning" onclick="updateBuku('${b.id}')">Update Stok</button>
+                    <button class="danger" onclick="hapusBuku('${b.id}')">Hapus</button></td>
+                </tr>`;
+            });
+            html += '</table>';
+            document.getElementById('daftarBuku').innerHTML = html;
+        }
+
+        function cariBuku() {
+            let keyword = document.getElementById('cariBukuInput').value.toLowerCase();
+            let filtered = buku.filter(b => b.judul.toLowerCase().includes(keyword) || b.penulis.toLowerCase().includes(keyword));
+            let html = '<table><tr><th>ID</th><th>Judul</th><th>Penulis</th><th>Stok</th></tr>';
+            filtered.forEach(b => {
+                html += `<tr><td>${b.id}</td><td>${b.judul}</td><td>${b.penulis}</td><td>${b.stok}</td></tr>`;
+            });
+            html += '</table>';
+            document.getElementById('daftarBuku').innerHTML = html;
+        }
+
+        // ==================== CRUD ANGGOTA (Admin) ====================
+        function tambahAnggota() {
+            let id = document.getElementById('anggotaId').value;
+            let nama = document.getElementById('anggotaNama').value;
+            let email = document.getElementById('anggotaEmail').value;
+            if (!id || !nama || !email) return alert('Isi semua field!');
+            anggota.push({id, nama, email});
+            saveData();
+            refreshDaftarAnggota();
+            document.getElementById('anggotaId').value = '';
+            document.getElementById('anggotaNama').value = '';
+            document.getElementById('anggotaEmail').value = '';
+        }
+
+        function updateAnggota(id) {
+            let newNama = prompt('Nama baru:');
+            if (newNama) {
+                let member = anggota.find(a => a.id === id);
+                if (member) member.nama = newNama;
+                saveData();
+                refreshDaftarAnggota();
+            }
+        }
+
+        function hapusAnggota(id) {
+            if (confirm('Hapus anggota ini?')) {
+                anggota = anggota.filter(a => a.id !== id);
+                saveData();
+                refreshDaftarAnggota();
+            }
+        }
+
+        function refreshDaftarAnggota() {
+            let html = '<table><tr><th>ID</th><th>Nama</th><th>Email</th><th>Aksi</th></tr>';
+            anggota.forEach(a => {
+                html += `<tr><td>${a.id}</td><td>${a.nama}</td><td>${a.email}</td>
+                <td><button class="warning" onclick="updateAnggota('${a.id}')">Update</button>
+                <button class="danger" onclick="hapusAnggota('${a.id}')">Hapus</button></td></tr>`;
+            });
+            html += '</table>';
+            document.getElementById('daftarAnggota').innerHTML = html;
+        }
+
+        // ==================== PEMINJAMAN & PENGEMBALIAN ====================
+        function pinjamBuku() {
+            let idAnggota = document.getElementById('pinjamIdAnggota').value;
+            let idBuku = document.getElementById('pinjamIdBuku').value;
+            let book = buku.find(b => b.id === idBuku);
+            let member = anggota.find(a => a.id === idAnggota);
+            if (!book) return alert('Buku tidak ditemukan!');
+            if (!member) return alert('Anggota tidak ditemukan!');
+            if (book.stok <= 0) return alert('Stok buku habis!');
+            
+            book.stok--;
+            let tgl = new Date().toLocaleDateString();
+            let idTransaksi = 'TRX' + Date.now();
+            transaksi.push({
+                id: idTransaksi,
+                idAnggota: idAnggota,
+                namaAnggota: member.nama,
+                idBuku: idBuku,
+                judulBuku: book.judul,
+                tglPinjam: tgl,
+                tglKembali: null,
+                status: 'Dipinjam'
+            });
+            saveData();
+            refreshDaftarBukuTersedia();
+            refreshDaftarPeminjamanAktif();
+            if (currentUser.role === 'admin') refreshSemuaTransaksi();
+            alert(`Buku ${book.judul} berhasil dipinjam oleh ${member.nama}`);
+        }
+
+        function kembalikanBuku() {
+            let idTransaksi = document.getElementById('kembaliIdTransaksi').value;
+            let trx = transaksi.find(t => t.id === idTransaksi && t.status === 'Dipinjam');
+            if (!trx) return alert('Transaksi tidak ditemukan atau sudah dikembalikan!');
+            
+            let book = buku.find(b => b.id === trx.idBuku);
+            if (book) book.stok++;
+            trx.tglKembali = new Date().toLocaleDateString();
+            trx.status = 'Dikembalikan';
+            saveData();
+            refreshDaftarBukuTersedia();
+            refreshDaftarPeminjamanAktif();
+            if (currentUser.role === 'admin') refreshSemuaTransaksi();
+            alert(`Buku ${trx.judulBuku} berhasil dikembalikan`);
+        }
+
+        function refreshDaftarBukuTersedia() {
+            let html = '<h3>Buku Tersedia</h3><table><tr><th>ID</th><th>Judul</th><th>Penulis</th><th>Stok</th></tr>';
+            buku.filter(b => b.stok > 0).forEach(b => {
+                html += `<tr><td>${b.id}</td><td>${b.judul}</td><td>${b.penulis}</td><td>${b.stok}</td></tr>`;
+            });
+            html += '</table>';
+            document.getElementById('daftarBukuTersedia').innerHTML = html;
+        }
+
+        function refreshDaftarPeminjamanAktif() {
+            let aktif = transaksi.filter(t => t.status === 'Dipinjam');
+            let html = '<h3>Peminjaman Aktif</h3><table><tr><th>ID Transaksi</th><th>Anggota</th><th>Buku</th><th>Tgl Pinjam</th></tr>';
+            aktif.forEach(t => {
+                html += `<tr><td>${t.id}</td><td>${t.namaAnggota}</td><td>${t.judulBuku}</td><td>${t.tglPinjam}</td></tr>`;
+            });
+            html += '</table>';
+            document.getElementById('daftarPeminjamanAktif').innerHTML = html;
+        }
+
+        // ==================== PENCARIAN USER ====================
+        function cariBukuUser() {
+            let keyword = document.getElementById('cariBukuUser').value.toLowerCase();
+            let filtered = buku.filter(b => b.judul.toLowerCase().includes(keyword) || b.penulis.toLowerCase().includes(keyword));
+            let html = '<table><tr><th>ID</th><th>Judul</th><th>Penulis</th><th>Stok</th></tr>';
+            filtered.forEach(b => {
+                html += `<tr><td>${b.id}</td><td>${b.judul}</td><td>${b.penulis}</td><td>${b.stok}</td></tr>`;
+            });
+            html += '</table>';
+            document.getElementById('hasilCariBuku').innerHTML = html;
+        }
+
+        // ==================== RIWAYAT USER ====================
+        function refreshRiwayatUser() {
+            if (!currentUser) return;
+            // Cari anggota berdasarkan username (anggap username = id anggota? untuk demo pakai mapping sederhana)
+            let member = anggota.find(a => a.nama.toLowerCase() === currentUser.username.toLowerCase());
+            let userTrx = transaksi.filter(t => t.idAnggota === (member ? member.id : ''));
+            let html = '<table><tr><th>ID Transaksi</th><th>Buku</th><th>Tgl Pinjam</th><th>Tgl Kembali</th><th>Status</th></tr>';
+            userTrx.forEach(t => {
+                html += `<tr><td>${t.id}</td><td>${t.judulBuku}</td><td>${t.tglPinjam}</td><td>${t.tglKembali || '-'}</td>
+                <td><span class="status-badge ${t.status === 'Dipinjam' ? 'status-dipinjam' : 'status-kembali'}">${t.status}</span></td></tr>`;
+            });
+            html += '</table>';
+            document.getElementById('riwayatTransaksiUser').innerHTML = html;
+        }
+
+        function refreshSemuaTransaksi() {
+            let html = '<table><tr><th>ID</th><th>Anggota</th><th>Buku</th><th>Tgl Pinjam</th><th>Tgl Kembali</th><th>Status</th></tr>';
+            transaksi.forEach(t => {
+                html += `<tr><td>${t.id}</td><td>${t.namaAnggota}</td><td>${t.judulBuku}</td><td>${t.tglPinjam}</td>
+                <td>${t.tglKembali || '-'}</td><td>${t.status}</td></tr>`;
+            });
+            html += '</table>';
+            document.getElementById('semuaTransaksi').innerHTML = html;
+        }
+
+        function refreshAllTables() {
+            if (currentUser && currentUser.role === 'admin') {
+                refreshDaftarBuku();
+                refreshDaftarAnggota();
+                refreshSemuaTransaksi();
+            }
+            refreshDaftarBukuTersedia();
+            refreshDaftarPeminjamanAktif();
+            if (currentUser && currentUser.role === 'user') {
+                refreshRiwayatUser();
+            }
+        }
+    </script>
+</body>
+</html>
